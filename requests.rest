@@ -1,0 +1,88 @@
+### 1. Register Admin User
+POST http://localhost:5000/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "admin_user",
+  "password": "adminpassword",
+  "role": "admin"
+}
+
+### 2. Login Admin User (REQUIRED)
+# @name loginAdmin
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin_user",
+  "password": "adminpassword"
+}
+
+### 3. Create Event (Admin Only)
+
+POST http://localhost:5000/api/events
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+{
+  "title": "Grand Tech Conference",
+  "date": "2025-09-15",
+  "location": "Helsinki",
+  "description": "The biggest tech event of the year."
+}
+
+### 4. Register Regular User
+POST http://localhost:5000/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "regular_joe",
+  "password": "password123",
+  "role": "regular"
+}
+
+### 5. Login Regular User (REQUIRED)
+# @name loginRegular
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "regular_joe",
+  "password": "password123"
+}
+
+### 6. Try to Create Event as Regular (Should Fail)
+
+POST http://localhost:5000/api/events
+Content-Type: application/json
+Authorization: Bearer {{loginRegular.response.body.token}}
+
+{
+  "title": "Unauthorized Party",
+  "date": "2025-10-01",
+  "location": "Tampere",
+  "description": "This should return 403 Forbidden."
+}
+
+### 7. Get All Events (Public - Authenticated)
+GET http://localhost:5000/api/events
+Authorization: Bearer {{loginRegular.response.body.token}}
+
+### 8. Filter Events (Location: Helsinki)
+GET http://localhost:5000/api/events?location=Helsinki
+Authorization: Bearer {{loginRegular.response.body.token}}
+
+### 9. Get Single Event (Public - Authenticated)
+GET http://localhost:5000/api/events/694470c250f59d45c5d567c7
+Authorization: Bearer {{loginRegular.response.body.token}}
+
+### 10. Test Missing Field Validation
+POST http://localhost:5000/api/events
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+{
+  "date": "2025-06-15",
+  "location": "Helsinki",
+  "description": "Missing title test"
+}
